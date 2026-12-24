@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Habilidade de cada personagem.
+     effect: turbo, shield, terrain, wave, nitro, leap, grip, steal, item, ghost
+     strength: velocidade extra (turbo, terrain), nitro (nitro, steal),
+               altura em metros (leap), fator de curva (grip), fracao de
+               velocidade que sobra ao alvo (wave), quantidade (item)
+     duration e recharge: em segundos
+     light, medium e heavy valem para karts extras, conforme a classe. -->
+<abilities>
+    <ability kart="tux" effect="terrain" name="Belly Slide" name-pt="Deslize de Barriga"
+             strength="5" duration="4.5" recharge="26"/>
+    <ability kart="gnu" effect="wave" name="Free Stampede" name-pt="Estouro da Manada"
+             strength="0.55" duration="2.5" recharge="32"/>
+    <ability kart="sara_the_racer" effect="turbo" name="Racing Line" name-pt="Linha Perfeita"
+             strength="10" duration="2.4" recharge="26"/>
+    <ability kart="sara_the_wizard" effect="ghost" name="Vanishing Spell" name-pt="Feitiço de Sumiço"
+             strength="1" duration="6" recharge="30"/>
+    <ability kart="nolok" effect="wave" name="Castle Quake" name-pt="Tremor do Castelo"
+             strength="0.5" duration="3" recharge="36"/>
+    <ability kart="konqi" effect="turbo" name="Dragon Breath" name-pt="Fôlego de Dragão"
+             strength="12" duration="1.8" recharge="28"/>
+    <ability kart="kiki" effect="leap" name="Ink Leap" name-pt="Pulo de Nanquim"
+             strength="3" duration="0.5" recharge="18"/>
+    <ability kart="wilber" effect="grip" name="Steady Brush" name-pt="Traço Firme"
+             strength="1.35" duration="6" recharge="22"/>
+    <ability kart="suzanne" effect="leap" name="Monkey Jump" name-pt="Salto da Macaca"
+             strength="3.5" duration="0.5" recharge="20"/>
+    <ability kart="puffy" effect="shield" name="Spiny Puff" name-pt="Baiacu Inflado"
+             strength="1" duration="9" recharge="28"/>
+    <ability kart="hexley" effect="steal" name="Fork Bomb" name-pt="Garfada"
+             strength="6" duration="2.5" recharge="28"/>
+    <ability kart="beastie" effect="turbo" name="Daemon Rush" name-pt="Investida do Daemon"
+             strength="9" duration="2.6" recharge="25"/>
+    <ability kart="emule" effect="steal" name="Peer to Peer" name-pt="Ponto a Ponto"
+             strength="8" duration="2" recharge="30"/>
+    <ability kart="gavroche" effect="item" name="Street Arsenal" name-pt="Arsenal da Rua"
+             strength="2" duration="0" recharge="30"/>
+    <ability kart="pidgin" effect="nitro" name="Instant Message" name-pt="Mensagem Instantânea"
+             strength="9" duration="0" recharge="24"/>
+    <ability kart="adiumy" effect="shield" name="Always Online" name-pt="Sempre Online"
+             strength="1" duration="8" recharge="26"/>
+    <ability kart="amanda" effect="grip" name="Panda Balance" name-pt="Equilíbrio de Panda"
+             strength="1.3" duration="7" recharge="22"/>
+    <ability kart="xue" effect="nitro" name="Light Desktop" name-pt="Área Leve"
+             strength="7" duration="0" recharge="20"/>
+
+    <ability kart="light" effect="nitro" name="Spare Tank" name-pt="Tanque Reserva"
+             strength="7" duration="0" recharge="22"/>
+    <ability kart="medium" effect="turbo" name="Full Throttle" name-pt="Pé na Tábua"
+             strength="9" duration="2.2" recharge="26"/>
+    <ability kart="heavy" effect="wave" name="Ground Slam" name-pt="Pancada no Chão"
+             strength="0.6" duration="2.5" recharge="32"/>
+</abilities>
