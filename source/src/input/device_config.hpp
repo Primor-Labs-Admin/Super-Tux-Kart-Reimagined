@@ -172,6 +172,8 @@ public:
 
     // ------------------------------------------------------------------------
     /** Returns the name of this device configuration */
+    bool usesFullAxis(int axis) const;
+    // ------------------------------------------------------------------------
     void setConfigName( irr::core::stringw config_name ) { m_config_name = config_name; }
 };   // class DeviceConfig
 

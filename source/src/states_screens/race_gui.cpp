@@ -392,6 +392,13 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
     
     drawAllMessages(kart, viewport, scaling);
 
+    // Shown while waiting for the start and during the first seconds
+    if (!m_is_tutorial && (World::getWorld()->isStartPhase() ||
+        (World::getWorld()->isRacePhase() &&
+         World::getWorld()->getTicksSinceStart() <
+         stk_config->time2Ticks(6.0f))))
+        RaceHud::drawHelp(kart, viewport, scaling);
+
     if(!World::getWorld()->isRacePhase()) return;
 
     FontDrawer::startBatching();

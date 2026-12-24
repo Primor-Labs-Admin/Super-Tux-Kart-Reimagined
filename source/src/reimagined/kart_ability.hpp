@@ -42,6 +42,9 @@ public:
         AB_COUNT
     };
 
+    /** O que dizer a quem joga sobre o ultimo toque no botao. */
+    enum Notice { NO_USED, NO_CHARGING, NO_TARGET, NO_NONE };
+
     /** Uma linha de abilities.xml. */
     struct Info
     {
@@ -60,6 +63,14 @@ private:
     float       m_charge;
     int         m_active_ticks;
     bool        m_was_pressed;
+    /** O toque vale por um instante, para nao se perder no ar. */
+    int         m_request_ticks;
+    Notice      m_notice;
+    int         m_notice_ticks;
+    int         m_ready_ticks;
+    bool        m_used;
+
+    void notify(Notice notice);
 
     bool isActive(Effect e) const
                        { return m_active_ticks > 0 && m_info->m_effect == e; }
@@ -81,9 +92,20 @@ public:
     float getSteerFactor() const;
     irr::core::stringw getName() const          { return getName(*m_info); }
 
+    Notice getNotice() const
+                        { return m_notice_ticks > 0 ? m_notice : NO_NONE; }
+    /** Se ja foi usada nesta corrida. */
+    bool wasUsed() const                                  { return m_used; }
+    /** Segundos desde que a carga encheu. */
+    float getReadyTime() const;
+    irr::core::stringw getDescription() const
+                                          { return getDescription(*m_info); }
+
     static const Info &getInfo(const std::string &ident,
                                const std::string &kart_type);
     static irr::core::stringw getName(const Info &info);
+    /** O que a habilidade faz, em uma frase. */
+    static irr::core::stringw getDescription(const Info &info);
 };   // KartAbility
 
 #endif

@@ -28,6 +28,7 @@
 #include "input/multitouch_device.hpp"
 #include "input/wiimote_manager.hpp"
 #include "io/file_manager.hpp"
+#include "reimagined/reimagined.hpp"
 #include "states_screens/kart_selection.hpp"
 #include "states_screens/state_manager.hpp"
 #include "utils/file_utils.hpp"
@@ -40,7 +41,7 @@
 #define INPUT_MODE_DEBUG 0
 
 static const char  INPUT_FILE_NAME[]  = "input.xml";
-static const int   INPUT_FILE_VERSION = 1;
+static const int   INPUT_FILE_VERSION = 2;
 
 DeviceManager::DeviceManager()
 {
@@ -80,8 +81,14 @@ bool DeviceManager::initialize()
     {
         if(UserConfigParams::logMisc())
             Log::info("Device manager","No keyboard configuration exists, creating one.");
-        m_keyboard_configs.push_back(new KeyboardConfig());
-        
+        KeyboardConfig *first  = new KeyboardConfig();
+        KeyboardConfig *second = new KeyboardConfig();
+        second->setSecondPlayerBinds();
+        first ->setConfigName(Reimagined::text(L"Player 1", L"Jogador 1"));
+        second->setConfigName(Reimagined::text(L"Player 2", L"Jogador 2"));
+        m_keyboard_configs.push_back(first);
+        m_keyboard_configs.push_back(second);
+
         created = true;
     }
 
@@ -276,6 +283,12 @@ InputDevice* DeviceManager::mapKeyboardInput(int button_id,
     for (int n=0; n<keyboard_amount; n++)
     {
         KeyboardDevice *keyboard = m_keyboards.get(n);
+
+        // Both halves share some keys (e.g. pause): during a race with
+        // several players, a half nobody uses must not take them
+        if (m_single_player == NULL && m_assign_mode == ASSIGN &&
+            keyboard->getPlayer() == NULL)
+            continue;
 
         if (keyboard->processAndMapInput(Input::IT_KEYBOARD, button_id, mode, action))
         {
@@ -492,10 +505,11 @@ bool DeviceManager::load()
     int version=0;
     if(!input->get("version", &version) || version != INPUT_FILE_VERSION )
     {
-        //I18N: shown when config file is too old
-        GUIEngine::showMessage(_("Please re-configure your key bindings."));
-        GUIEngine::showMessage(_("Your input config file is not compatible "
-                                 "with this version of STK."));
+        // Older files hold the previous default buttons
+        GUIEngine::showMessage(Reimagined::text(
+            L"New buttons, the same as in Presto Furioso. See Options > Controls.",
+            L"Bot\u00f5es novos, iguais aos do Presto Furioso. Veja em Op\u00e7\u00f5es > Controles."),
+            8.0f);
         delete input;
         return false;
     }

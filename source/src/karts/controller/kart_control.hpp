@@ -54,6 +54,11 @@ private:
     /** True if the character ability is requested. Local races only, so it
      *  is not part of the saved network state. */
     bool  m_ability;
+    /** Jump button: hops, and times the drift boosts. Local races only. */
+    bool  m_jump;
+    /** Defense button: uses the item backwards without turning the camera.
+     *  Local races only. */
+    bool  m_defense;
 public:
     void setSteer(float f);
     void setAccel(float f);
@@ -65,6 +70,12 @@ public:
     void setLookBack(bool b);
     void setAbility(bool b)                               { m_ability = b; }
     bool getAbility() const                            { return m_ability; }
+    void setJump(bool b)                                     { m_jump = b; }
+    bool getJump() const                                  { return m_jump; }
+    void setDefense(bool b)                               { m_defense = b; }
+    bool getDefense() const                            { return m_defense; }
+    /** True if an item used now has to go backwards. */
+    bool usesItemBackwards() const        { return m_look_back || m_defense; }
 
     // ------------------------------------------------------------------------
     KartControl()
@@ -84,6 +95,8 @@ public:
         m_fire      = false;
         m_look_back = false;
         m_ability   = false;
+        m_jump      = false;
+        m_defense   = false;
     }   // reset
     // ------------------------------------------------------------------------
     /** Tests if two KartControls are equal. 
@@ -98,7 +111,9 @@ public:
                m_rescue    == other.m_rescue  &&
                m_fire      == other.m_fire    &&
                m_look_back == other.m_look_back &&
-               m_ability   == other.m_ability;
+               m_ability   == other.m_ability &&
+               m_jump      == other.m_jump    &&
+               m_defense   == other.m_defense;
     }    // operator==
     // ------------------------------------------------------------------------
     /** Copies the important data from this objects into a memory buffer. */

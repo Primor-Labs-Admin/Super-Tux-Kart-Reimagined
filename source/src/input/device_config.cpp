@@ -373,3 +373,17 @@ bool DeviceConfig::hasBindingFor(const int button_id, PlayerAction from,
     return false;
 }   // hasBindingFor
 
+
+//-----------------------------------------------------------------------------
+/** Returns if an action uses the whole range of this axis, as triggers do. */
+bool DeviceConfig::usesFullAxis(int axis) const
+{
+    for (int n = 0; n < PA_COUNT; n++)
+    {
+        if (m_bindings[n].getType() == Input::IT_STICKMOTION &&
+            m_bindings[n].getId() == axis &&
+            m_bindings[n].getRange() == Input::AR_FULL)
+            return true;
+    }
+    return false;
+}   // usesFullAxis

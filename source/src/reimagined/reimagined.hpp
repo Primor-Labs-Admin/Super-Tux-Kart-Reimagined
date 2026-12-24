@@ -14,6 +14,8 @@
 #ifndef HEADER_REIMAGINED_HPP
 #define HEADER_REIMAGINED_HPP
 
+#include "irrString.h"
+
 /** Interruptores globais da camada Reimagined. A pilotagem e as habilidades
  *  mudam a simulacao, portanto ficam desligadas em partidas em rede: os
  *  servidores oficiais simulam o jogo original. O visual HD nunca altera a
@@ -25,6 +27,10 @@ namespace Reimagined
 
     bool isHD();
     void toggleHD();
+
+    bool isPortuguese();
+    /** Textos proprios, que nao estao nos catalogos de traducao do STK. */
+    irr::core::stringw text(const wchar_t *english, const wchar_t *portuguese);
 }   // namespace Reimagined
 
 #endif

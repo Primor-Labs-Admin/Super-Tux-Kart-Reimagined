@@ -178,7 +178,10 @@ bool GamePadDevice::processAndMapInput(Input::InputType type, const int id,
         // this gamepad doesn't even have that many axes
         if (id >= m_configuration->getNumberOfAxes()) return false;
 
-        if (getPlayer())
+        // The center of a trigger is half pressed, not released
+        const bool full_axis = m_configuration->usesFullAxis(id);
+
+        if (getPlayer() && !full_axis)
         {
             // going to negative from positive
             if (*value < 0 && m_prev_axis_directions[id] == Input::AD_POSITIVE)
@@ -200,7 +203,7 @@ bool GamePadDevice::processAndMapInput(Input::InputType type, const int id,
 
         int dz = static_cast<GamepadConfig*>(m_configuration)->getDeadzone();
         // check if within deadzone
-        if(*value > -dz && *value < dz && getPlayer())
+        if(!full_axis && *value > -dz && *value < dz && getPlayer())
         {
             // Axis stands still: This is reported once for digital axes and
             // can be called multipled times for analog ones. Uses the
@@ -230,6 +233,11 @@ bool GamePadDevice::processAndMapInput(Input::InputType type, const int id,
     if (mode == InputManager::INGAME)
     {
         success = m_configuration->getGameAction(type, id, value, action);
+        // Released, or nearly: some triggers do not go back all the way
+        if (success && type == Input::IT_STICKMOTION &&
+            m_configuration->usesFullAxis(id) && *value <
+            static_cast<GamepadConfig*>(m_configuration)->getDeadzone() / 2)
+            *value = 0;
     }
     else if (abs(*value) > Input::MAX_VALUE/2)
     {

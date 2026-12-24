@@ -37,7 +37,9 @@ namespace
     const float GAUGE_TIME         = 0.95f;
     /** Tolerancia depois de cheio, antes de o turbo falhar. */
     const float GAUGE_LIMIT        = 1.12f;
+    /** Duracao do salto ao derrapar e do botao de pulo. */
     const float HOP_TIME           = 0.26f;
+    const float JUMP_TIME          = 0.46f;
     const float MAX_RESERVE        = 5.0f;
     const float BOOST_FORCE        = 420.0f;
     /** Tempo no ar que ja vale turbo ao aterrissar. */
@@ -65,8 +67,9 @@ void ArcadeDrive::reset()
     m_chain             = 0;
     m_spent             = false;
     m_was_drifting      = false;
-    m_was_boost_pressed = false;
-    m_was_hop_pressed   = false;
+    m_was_drift_pressed = false;
+    m_was_jump_pressed  = false;
+    m_was_tap_pressed   = false;
     m_air_ticks         = 0;
     m_reserve_speed     = 0.0f;
     switch (RaceManager::get()->getDifficulty())
@@ -142,33 +145,44 @@ float ArcadeDrive::getGravityFactor() const
 }   // getGravityFactor
 
 // ----------------------------------------------------------------------------
+/** Salto que dura os segundos dados em chao plano. */
+void ArcadeDrive::hop(float seconds)
+{
+    if (!hasPhysicalHop() || !m_kart->isOnGround() ||
+        m_kart->getKartAnimation())
+        return;
+    const float v = Track::getCurrentTrack()->getGravity() * 0.5f * seconds;
+    btRigidBody *body = m_kart->getBody();
+    const Vec3 up = m_kart->getTrans().getBasis().getColumn(1);
+    body->applyCentralImpulse(up * (v / body->getInvMass()));
+}   // hop
+
+// ----------------------------------------------------------------------------
 void ArcadeDrive::updateHop()
 {
-    const bool pressed =
+    const bool drift =
         m_kart->getControls().getSkidControl() != KartControl::SC_NONE;
-    if (pressed && !m_was_hop_pressed && hasPhysicalHop() &&
-        m_kart->isOnGround() && m_kart->getSpeed() > 2.0f)
-    {
-        const float v = Track::getCurrentTrack()->getGravity() * 0.5f
-                      * HOP_TIME;
-        btRigidBody *body = m_kart->getBody();
-        const Vec3 up = m_kart->getTrans().getBasis().getColumn(1);
-        body->applyCentralImpulse(up * (v / body->getInvMass()));
-    }
-    m_was_hop_pressed = pressed;
+    const bool jump = m_kart->getControls().getJump();
+    // Durante a derrapagem o botao de pulo marca o turbo, em updateDrift
+    if (jump && !m_was_jump_pressed && !isDrifting())
+        hop(JUMP_TIME);
+    else if (drift && !m_was_drift_pressed && m_kart->getSpeed() > 2.0f)
+        hop(HOP_TIME);
+    m_was_drift_pressed = drift;
+    m_was_jump_pressed  = jump;
 }   // updateHop
 
 // ----------------------------------------------------------------------------
 void ArcadeDrive::updateDrift(float dt)
 {
-    const bool boost_pressed = m_kart->getControls().getNitro();
+    const bool tap_pressed = m_kart->getControls().getJump();
     if (!isDrifting())
     {
         m_was_drifting      = false;
         m_gauge             = 0.0f;
         m_chain             = 0;
         m_spent             = false;
-        m_was_boost_pressed = boost_pressed;
+        m_was_tap_pressed = tap_pressed;
         return;
     }
     if (!m_was_drifting)
@@ -177,20 +191,20 @@ void ArcadeDrive::updateDrift(float dt)
         m_gauge        = 0.0f;
         m_chain        = 0;
         m_spent        = false;
-        // Nitro ja apertado ao entrar na curva nao conta como toque
-        m_was_boost_pressed = boost_pressed;
+        // Pulo ja apertado ao entrar na curva nao conta como toque
+        m_was_tap_pressed = tap_pressed;
     }
     if (m_spent)
     {
-        m_was_boost_pressed = boost_pressed;
+        m_was_tap_pressed = tap_pressed;
         return;
     }
 
     m_gauge += dt / GAUGE_TIME;
-    bool tap = boost_pressed && !m_was_boost_pressed;
+    bool tap = tap_pressed && !m_was_tap_pressed;
     if (!m_kart->getController()->isPlayerController())
         tap = m_gauge >= m_ai_tap;
-    m_was_boost_pressed = boost_pressed;
+    m_was_tap_pressed = tap_pressed;
 
     if (m_gauge > GAUGE_LIMIT || (tap && m_gauge < ZONE_START))
     {

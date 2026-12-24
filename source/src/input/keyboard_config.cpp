@@ -51,26 +51,55 @@ void KeyboardConfig::save(std::ofstream& stream)
 
 //------------------------------------------------------------------------------
 
+/** The layout of Presto Furioso: one half of the keyboard per player. In the
+ *  menus both the letters and the arrows work, as each half has its own. */
 void KeyboardConfig::setDefaultBinds()
 {
-    setBinding(PA_NITRO,       Input::IT_KEYBOARD, IRR_KEY_N);
+    setBinding(PA_ACCEL,       Input::IT_KEYBOARD, IRR_KEY_W);
+    setBinding(PA_BRAKE,       Input::IT_KEYBOARD, IRR_KEY_S);
+    setBinding(PA_STEER_LEFT,  Input::IT_KEYBOARD, IRR_KEY_A);
+    setBinding(PA_STEER_RIGHT, Input::IT_KEYBOARD, IRR_KEY_D);
+    setBinding(PA_DRIFT,       Input::IT_KEYBOARD, IRR_KEY_LSHIFT);
+    setBinding(PA_JUMP,        Input::IT_KEYBOARD, IRR_KEY_SPACE);
+    setBinding(PA_FIRE,        Input::IT_KEYBOARD, IRR_KEY_Z);
+    setBinding(PA_DEFENSE,     Input::IT_KEYBOARD, IRR_KEY_C);
+    setBinding(PA_NITRO,       Input::IT_KEYBOARD, IRR_KEY_E);
+    setBinding(PA_ABILITY,     Input::IT_KEYBOARD, IRR_KEY_F);
+    setBinding(PA_LOOK_BACK,   Input::IT_KEYBOARD, IRR_KEY_Q);
+    setBinding(PA_RESCUE,      Input::IT_KEYBOARD, IRR_KEY_R);
+    setBinding(PA_PAUSE_RACE,  Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
+
+    setBinding(PA_MENU_UP,     Input::IT_KEYBOARD, IRR_KEY_W);
+    setBinding(PA_MENU_DOWN,   Input::IT_KEYBOARD, IRR_KEY_S);
+    setBinding(PA_MENU_LEFT,   Input::IT_KEYBOARD, IRR_KEY_A);
+    setBinding(PA_MENU_RIGHT,  Input::IT_KEYBOARD, IRR_KEY_D);
+    setBinding(PA_MENU_SELECT, Input::IT_KEYBOARD, IRR_KEY_SPACE);
+    setBinding(PA_MENU_CANCEL, Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
+}   // setDefaultBinds
+
+//------------------------------------------------------------------------------
+void KeyboardConfig::setSecondPlayerBinds()
+{
     setBinding(PA_ACCEL,       Input::IT_KEYBOARD, IRR_KEY_UP);
     setBinding(PA_BRAKE,       Input::IT_KEYBOARD, IRR_KEY_DOWN);
     setBinding(PA_STEER_LEFT,  Input::IT_KEYBOARD, IRR_KEY_LEFT);
     setBinding(PA_STEER_RIGHT, Input::IT_KEYBOARD, IRR_KEY_RIGHT);
-    setBinding(PA_DRIFT,       Input::IT_KEYBOARD, IRR_KEY_V);
-    setBinding(PA_RESCUE,      Input::IT_KEYBOARD, IRR_KEY_BACK);
-    setBinding(PA_FIRE,        Input::IT_KEYBOARD, IRR_KEY_SPACE);
-    setBinding(PA_LOOK_BACK,   Input::IT_KEYBOARD, IRR_KEY_B);
+    setBinding(PA_DRIFT,       Input::IT_KEYBOARD, IRR_KEY_RCONTROL);
+    setBinding(PA_JUMP,        Input::IT_KEYBOARD, IRR_KEY_RETURN);
+    setBinding(PA_FIRE,        Input::IT_KEYBOARD, IRR_KEY_NUMPAD9);
+    setBinding(PA_DEFENSE,     Input::IT_KEYBOARD, IRR_KEY_NUMPAD3);
+    setBinding(PA_NITRO,       Input::IT_KEYBOARD, IRR_KEY_NUMPAD0);
+    setBinding(PA_ABILITY,     Input::IT_KEYBOARD, IRR_KEY_NUMPAD7);
+    setBinding(PA_LOOK_BACK,   Input::IT_KEYBOARD, IRR_KEY_BACK);
+    setBinding(PA_RESCUE,      Input::IT_KEYBOARD, IRR_KEY_DELETE);
     setBinding(PA_PAUSE_RACE,  Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
-    setBinding(PA_ABILITY,     Input::IT_KEYBOARD, IRR_KEY_C);
 
     setBinding(PA_MENU_UP,     Input::IT_KEYBOARD, IRR_KEY_UP);
     setBinding(PA_MENU_DOWN,   Input::IT_KEYBOARD, IRR_KEY_DOWN);
     setBinding(PA_MENU_LEFT,   Input::IT_KEYBOARD, IRR_KEY_LEFT);
     setBinding(PA_MENU_RIGHT,  Input::IT_KEYBOARD, IRR_KEY_RIGHT);
     setBinding(PA_MENU_SELECT, Input::IT_KEYBOARD, IRR_KEY_RETURN);
-    setBinding(PA_MENU_CANCEL, Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
-}
+    setBinding(PA_MENU_CANCEL, Input::IT_KEYBOARD, IRR_KEY_BACK);
+}   // setSecondPlayerBinds
 
 //------------------------------------------------------------------------------

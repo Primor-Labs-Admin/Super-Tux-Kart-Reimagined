@@ -225,6 +225,12 @@ bool PlayerController::action(PlayerAction action, int value, bool dry_run)
     case PA_ABILITY:
         SET_OR_TEST_GETTER(Ability, value != 0);
         break;
+    case PA_JUMP:
+        SET_OR_TEST_GETTER(Jump, value != 0);
+        break;
+    case PA_DEFENSE:
+        SET_OR_TEST_GETTER(Defense, value != 0);
+        break;
     case PA_DRIFT:
         if (value == 0)
         {

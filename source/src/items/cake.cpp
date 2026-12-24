@@ -111,7 +111,7 @@ void Cake::onFireFlyable()
     float pitch = m_owner->getTerrainPitch(heading);
 
     // Find closest kart in front of the current one
-    const bool  backwards = m_owner->getControls().getLookBack();
+    const bool  backwards = m_owner->getControls().usesItemBackwards();
     const AbstractKart *closest_kart=NULL;
     Vec3        direction;
     float       kart_dist_squared;

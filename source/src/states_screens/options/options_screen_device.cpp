@@ -16,6 +16,7 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // Manages includes common to all options screens
+#include "reimagined/reimagined.hpp"
 #include "states_screens/options/options_common.hpp"
 
 #include "states_screens/options/options_screen_device.hpp"
@@ -167,6 +168,8 @@ void OptionsScreenDevice::init()
     addListItem(actions, PA_RESCUE);
     addListItem(actions, PA_PAUSE_RACE);
     addListItem(actions, PA_ABILITY);
+    addListItem(actions, PA_JUMP);
+    addListItem(actions, PA_DEFENSE);
 
 
     //I18N: Key binding section
@@ -273,8 +276,12 @@ void OptionsScreenDevice::updateInputButtons()
     //I18N: Key binding name
     renameRow(actions, i++, _("Pause Game"), PA_PAUSE_RACE);
 
-    //I18N: Key binding name
-    renameRow(actions, i++, _("Character Ability"), PA_ABILITY);
+    renameRow(actions, i++, Reimagined::text(L"Character ability",
+        L"Habilidade do personagem"), PA_ABILITY);
+    renameRow(actions, i++, Reimagined::text(L"Jump / Drift boost",
+        L"Pulo / Turbo na derrapagem"), PA_JUMP);
+    renameRow(actions, i++, Reimagined::text(L"Defense (item backwards)",
+        L"Defesa (item para tr\u00e1s)"), PA_DEFENSE);
 
     i++; // section header
 

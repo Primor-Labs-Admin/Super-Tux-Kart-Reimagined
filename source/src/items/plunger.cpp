@@ -70,7 +70,7 @@ void Plunger::onFireFlyable()
     float plunger_speed = 2 * m_speed;
 
     // if the kart is looking backwards, release from the back
-    m_reverse_mode = m_owner->getControls().getLookBack();
+    m_reverse_mode = m_owner->getControls().usesItemBackwards();
 
     // find closest kart in front of the current one
     const AbstractKart *closest_kart=0;

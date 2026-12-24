@@ -16,6 +16,8 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+#include "reimagined/kart_ability.hpp"
+#include "reimagined/reimagined.hpp"
 #include "states_screens/kart_selection.hpp"
 
 #include "audio/sfx_manager.hpp"
@@ -959,6 +961,17 @@ void KartSelectionScreen::updateKartStats(uint8_t widget_id,
         w->hideAll();
         w->update(0);
     }
+
+    // What the ability of the kart chosen last does
+    core::stringw text = L" ";
+    if (kp != NULL && Reimagined::areAbilitiesActive())
+    {
+        const KartAbility::Info &info =
+            KartAbility::getInfo(kp->getIdent(), kp->getKartType());
+        text = kp->getName() + L" - " + KartAbility::getName(info) + L": " +
+               KartAbility::getDescription(info);
+    }
+    getWidget<LabelWidget>("ability")->setText(text, false);
 }
 
 // ----------------------------------------------------------------------------
