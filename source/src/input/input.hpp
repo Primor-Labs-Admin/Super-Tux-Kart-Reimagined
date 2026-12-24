@@ -128,6 +128,8 @@ enum PlayerAction
     PA_LOOK_BACK,
     PA_PAUSE_RACE,
     PA_ABILITY,
+    PA_JUMP,
+    PA_DEFENSE,
 
     PA_MENU_UP,
     PA_MENU_DOWN,
@@ -140,7 +142,7 @@ enum PlayerAction
 };
 
 const PlayerAction PA_FIRST_GAME_ACTION = PA_STEER_LEFT;
-const PlayerAction PA_LAST_GAME_ACTION = PA_ABILITY;
+const PlayerAction PA_LAST_GAME_ACTION = PA_DEFENSE;
 const PlayerAction PA_FIRST_MENU_ACTION = PA_MENU_UP;
 const PlayerAction PA_LAST_MENU_ACTION = PA_MENU_CANCEL;
 
@@ -159,6 +161,8 @@ static std::string KartActionStrings[PA_COUNT] = {std::string("steerLeft"),
                                                   std::string("lookBack"),
                                                   std::string("pauserace"),
                                                   std::string("ability"),
+                                                  std::string("jump"),
+                                                  std::string("defense"),
                                                   std::string("menuUp"),
                                                   std::string("menuDown"),
                                                   std::string("menuLeft"),

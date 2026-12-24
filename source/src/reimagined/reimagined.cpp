@@ -16,6 +16,7 @@
 #include "config/user_config.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "network/network_config.hpp"
+#include "utils/translation.hpp"
 
 namespace Reimagined
 {
@@ -47,5 +48,16 @@ void toggleHD()
     SP::updateReimagined();
 #endif
 }   // toggleHD
+
+bool isPortuguese()
+{
+    return translations &&
+        translations->getCurrentLanguageNameCode().compare(0, 2, "pt") == 0;
+}   // isPortuguese
+
+irr::core::stringw text(const wchar_t *english, const wchar_t *portuguese)
+{
+    return isPortuguese() ? portuguese : english;
+}   // text
 
 }   // namespace Reimagined

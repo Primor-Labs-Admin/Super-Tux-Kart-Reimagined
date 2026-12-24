@@ -61,9 +61,18 @@ O tempo total ficou igual ao do original (diferença abaixo de 1%); resgates e s
 
 Sem quadro fixo, duas corridas iguais já diferem no mesmo modo, porque a simulação depende do ritmo dos quadros. Por isso o teste usa `--fixed-fps`.
 
-## Habilidades e teclado
+## Habilidades
 
-Nove efeitos foram usados pela IA em corrida. O décimo, o salto, foi acionado pelo teclado com Kiki e deu turbo na aterrissagem. A derrapagem com toque no turbo também foi feita pelo teclado.
+Nove efeitos foram usados pela IA em corrida. O décimo, o salto, foi acionado pelo teclado com Kiki e deu turbo na aterrissagem.
+
+## Botões do Presto Furioso
+
+- Teclado: acelerar, virar, três turbos seguidos com Shift e Espaço, habilidade no F, olhar para trás no Q. Sozinho, também pelas setas.
+- Dois jogadores no mesmo teclado: escolha de personagem, corrida, habilidade de cada um e defesa no C (gastou um item).
+- Controle virtual do SDL com botões de Xbox: dos menus até a corrida; RT, A, três turbos com RB, RB+LB, L3 e Start responderam. X, B, Y e Back não foram conferidos em corrida; a gravação dos botões está certa.
+- Um `input.xml` da versão anterior foi trocado pelos botões novos ao abrir.
+
+As 21 corridas de IA foram repetidas contra a versão anterior: todos terminaram, tempo total 2227 contra 2207, resgates 67 contra 66, fora da pista 92394 contra 88768.
 
 ## Pacote
 

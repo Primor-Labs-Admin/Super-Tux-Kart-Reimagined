@@ -16,8 +16,8 @@
 
 class Kart;
 
-/** Pilotagem arcade: salto no botao de derrapagem, ate tres turbos por
- *  derrapagem no tempo certo, turbo de aterrissagem, reserva de turbo que
+/** Pilotagem arcade: ate tres turbos por derrapagem, no tempo certo do
+ *  botao de pulo, turbo de aterrissagem, reserva de turbo que
  *  acumula, aderencia que preserva a velocidade nas curvas e queda pesada.
  *  Um objeto por kart, criado apenas quando a pilotagem arcade esta ativa. */
 class ArcadeDrive
@@ -37,8 +37,9 @@ private:
     /** A derrapagem atual nao rende mais turbo. */
     bool  m_spent;
     bool  m_was_drifting;
-    bool  m_was_boost_pressed;
-    bool  m_was_hop_pressed;
+    bool  m_was_drift_pressed;
+    bool  m_was_jump_pressed;
+    bool  m_was_tap_pressed;
     /** Momento (0 a 1) em que a IA aperta o turbo. */
     float m_ai_tap;
 
@@ -47,6 +48,7 @@ private:
     float m_reserve_speed;
 
     void updateHop();
+    void hop(float seconds);
     void updateDrift(float dt);
     void updateAir(int ticks);
     void updateGrip(float dt);
@@ -61,8 +63,6 @@ public:
     /** Gravidade extra na queda curta, quando ha chao logo abaixo. */
     float getGravityFactor() const;
     bool  isDrifting() const;
-    /** O segundo botao serve ao turbo durante a derrapagem, nao ao nitro. */
-    bool  capturesNitro() const                        { return isDrifting(); }
     /** So quem joga salta de verdade; a IA mantem o salto apenas visual. */
     bool  hasPhysicalHop() const;
     float getGauge() const                                { return m_gauge; }

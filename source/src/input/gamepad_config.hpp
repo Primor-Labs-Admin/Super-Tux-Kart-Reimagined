@@ -66,6 +66,9 @@ private:
 
     std::set<int> m_digital_axes;
 
+    /** Axes of triggers that rest at the negative end. */
+    std::set<int> m_full_axes;
+
     bool getMappingTuple(const std::string& rhs,
                          std::tuple<int, Input::AxisDirection>& t);
     void setBindingFromTuple(const PlayerAction action,

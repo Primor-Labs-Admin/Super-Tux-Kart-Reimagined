@@ -8,9 +8,9 @@ Versão modificada do [SuperTuxKart](https://supertuxkart.net) 1.5, com karts pe
 
 ## O que muda
 
-**Pilotagem.** O kart responde rápido, gruda no chão e cai com peso. O botão de derrapagem também salta. Durante a derrapagem um medidor enche: aperte o nitro na faixa laranja para ganhar turbo, até três vezes seguidas. Mais perto de cheio, mais forte. Passar do ponto perde o resto. Saltos longos dão turbo ao aterrissar.
+**Pilotagem.** O kart responde rápido, gruda no chão e cai com peso. Durante a derrapagem um medidor enche: aperte o pulo na faixa laranja para ganhar turbo, até três vezes seguidas. Mais perto de cheio, mais forte. Passar do ponto perde o resto. Saltos longos dão turbo ao aterrissar.
 
-**Habilidades.** Cada personagem tem a sua. A carga vem com o tempo e mais rápido com turbos bem dados.
+**Habilidades.** Cada personagem tem a sua. A barra à direita enche com o tempo, e mais rápido com turbos bem dados. Quando aparecer "Habilidade pronta!", aperte F ou RB+LB. O jogo explica a habilidade na escolha do personagem e na largada.
 
 | Personagem | Habilidade | Efeito |
 |---|---|---|
@@ -35,13 +35,26 @@ Versão modificada do [SuperTuxKart](https://supertuxkart.net) 1.5, com karts pe
 
 **Visual HD.** Relevo e detalhe no chão e nas paredes, tirados das texturas do próprio jogo; relva 3D onde a pista já era pintada de grama; imagem mais nítida. Karts e personagens usam os modelos originais.
 
-## Controles novos
+## Controles
 
-| Ação | Teclado | Controle |
-|---|---|---|
-| Habilidade | C | Botão 6 (direcional direito apertado) |
-| Turbo na derrapagem | N, o mesmo do nitro | o mesmo do nitro |
-| Visual original ou HD | Tab | sem botão |
+São os mesmos do Presto Furioso Classic Cartoon (R16/R17).
+
+| Ação | Controle | Teclado, jogador 1 | Teclado, jogador 2 |
+|---|---|---|---|
+| Acelerar / frear e ré | RT / LT | W / S | setas |
+| Virar | analógico esquerdo | A / D | setas |
+| Derrapar | A | Shift esquerdo | Ctrl direito |
+| Pular; na derrapagem, marcar o turbo | RB | Espaço | Enter |
+| **Habilidade** | **RB+LB** (ou só LB) | **F** | 7 do teclado numérico |
+| Usar item | X | Z | 9 numérico |
+| Defesa: usar o item para trás | B | C | 3 numérico |
+| Nitro | Y | E | 0 numérico |
+| Olhar para trás | L3 | Q | Backspace |
+| Resgate | Back | R | Delete |
+| Pausa | Start | Esc | Esc |
+| Visual original ou HD | sem botão | Tab | Tab |
+
+Jogando sozinho, as setas também dirigem. Do Presto Furioso ficaram de fora planar, buzina e girar a câmera, que não existem aqui.
 
 Dá para mudar os botões em Opções > Controles. A pilotagem e as habilidades se desligam em Opções > Geral e ficam sempre desligadas em partidas em rede, porque os servidores oficiais simulam o jogo original.
 

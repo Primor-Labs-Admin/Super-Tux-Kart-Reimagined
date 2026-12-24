@@ -317,7 +317,7 @@ void Powerup::use()
 
     case PowerupManager::POWERUP_BUBBLEGUM:
         // use the bubble gum the traditional way, if the kart is looking back
-        if (m_kart->getControls().getLookBack())
+        if (m_kart->getControls().usesItemBackwards())
         {
             Item *new_item = im->dropNewItem(Item::ITEM_BUBBLEGUM, m_kart);
 

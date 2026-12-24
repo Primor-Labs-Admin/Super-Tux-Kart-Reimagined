@@ -128,20 +128,23 @@ void GamepadConfig::setDefaultBinds ()
     setBinding(PA_STEER_RIGHT,  Input::IT_STICKMOTION, 0, Input::AD_POSITIVE);
     setBinding(PA_ACCEL,        Input::IT_STICKMOTION, 1, Input::AD_NEGATIVE);
     setBinding(PA_BRAKE,        Input::IT_STICKMOTION, 1, Input::AD_POSITIVE);
-    setBinding(PA_FIRE,         Input::IT_STICKBUTTON, 0);
-    setBinding(PA_NITRO,        Input::IT_STICKBUTTON, 1);
-    setBinding(PA_DRIFT,        Input::IT_STICKBUTTON, 2);
-    setBinding(PA_RESCUE,       Input::IT_STICKBUTTON, 3);
-    setBinding(PA_LOOK_BACK,    Input::IT_STICKBUTTON, 4);
-    setBinding(PA_PAUSE_RACE,   Input::IT_STICKBUTTON, 5);
-    setBinding(PA_ABILITY,      Input::IT_STICKBUTTON, 6);
+    // Usual button order of a gamepad without a known mapping
+    setBinding(PA_DRIFT,        Input::IT_STICKBUTTON, 0);
+    setBinding(PA_DEFENSE,      Input::IT_STICKBUTTON, 1);
+    setBinding(PA_FIRE,         Input::IT_STICKBUTTON, 2);
+    setBinding(PA_NITRO,        Input::IT_STICKBUTTON, 3);
+    setBinding(PA_ABILITY,      Input::IT_STICKBUTTON, 4);
+    setBinding(PA_JUMP,         Input::IT_STICKBUTTON, 5);
+    setBinding(PA_RESCUE,       Input::IT_STICKBUTTON, 6);
+    setBinding(PA_PAUSE_RACE,   Input::IT_STICKBUTTON, 7);
+    setBinding(PA_LOOK_BACK,    Input::IT_STICKBUTTON, 9);
 
     setBinding(PA_MENU_UP,      Input::IT_STICKMOTION, 1, Input::AD_NEGATIVE);
     setBinding(PA_MENU_DOWN,    Input::IT_STICKMOTION, 1, Input::AD_POSITIVE);
     setBinding(PA_MENU_LEFT,    Input::IT_STICKMOTION, 0, Input::AD_NEGATIVE);
     setBinding(PA_MENU_RIGHT,   Input::IT_STICKMOTION, 0, Input::AD_POSITIVE);
-    setBinding(PA_MENU_SELECT,  Input::IT_STICKBUTTON, 6);
-    setBinding(PA_MENU_CANCEL,  Input::IT_STICKBUTTON, 7);
+    setBinding(PA_MENU_SELECT,  Input::IT_STICKBUTTON, 0);
+    setBinding(PA_MENU_CANCEL,  Input::IT_STICKBUTTON, 1);
 }   // setDefaultBinds
 
 //------------------------------------------------------------------------------
@@ -160,14 +163,10 @@ core::stringw GamepadConfig::getBindingAsString(const PlayerAction action) const
         { SDL_CONTROLLER_BUTTON_GUIDE, _("Guide") },
         // I18N: name of buttons on gamepads
         { SDL_CONTROLLER_BUTTON_START, _("Start") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_BUTTON_LEFTSTICK, _("Left thumbstick press") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_BUTTON_RIGHTSTICK, _("Right thumbstick press") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_BUTTON_LEFTSHOULDER, _("Left shoulder") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, _("Right shoulder") },
+        { SDL_CONTROLLER_BUTTON_LEFTSTICK, L"L3" },
+        { SDL_CONTROLLER_BUTTON_RIGHTSTICK, L"R3" },
+        { SDL_CONTROLLER_BUTTON_LEFTSHOULDER, L"LB" },
+        { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, L"RB" },
         // I18N: name of buttons on gamepads
         { SDL_CONTROLLER_BUTTON_DPAD_UP, _("DPad up") },
         // I18N: name of buttons on gamepads
@@ -194,10 +193,8 @@ core::stringw GamepadConfig::getBindingAsString(const PlayerAction action) const
         { SDL_CONTROLLER_AXIS_RIGHTY_DOWN, _("Right thumbstick down") },
         // I18N: name of buttons on gamepads
         { SDL_CONTROLLER_AXIS_RIGHTY_UP, _("Right thumbstick up") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_AXIS_TRIGGERLEFT_UP, _("Left trigger") },
-        // I18N: name of buttons on gamepads
-        { SDL_CONTROLLER_AXIS_TRIGGERRIGHT_UP, _("Right trigger") }
+        { SDL_CONTROLLER_AXIS_TRIGGERLEFT_UP, L"LT" },
+        { SDL_CONTROLLER_AXIS_TRIGGERRIGHT_UP, L"RT" }
     }};
 
     const Binding &b = getBinding(action);
@@ -216,7 +213,9 @@ core::stringw GamepadConfig::getBindingAsString(const PlayerAction action) const
         if (ret != m_sdl_mapping.end())
         {
             core::stringw name = readable[ret->second];
-            if (b.getRange() == Input::AR_FULL)
+            if (b.getRange() == Input::AR_FULL &&
+                ret->second != SDL_CONTROLLER_AXIS_TRIGGERLEFT_UP &&
+                ret->second != SDL_CONTROLLER_AXIS_TRIGGERRIGHT_UP)
             {
                 if (ad == Input::AD_POSITIVE)
                     name += L" (-+)";
@@ -382,7 +381,11 @@ void GamepadConfig::initSDLController(const std::string& mapping, int buttons,
             if ((lhs.compare("lefttrigger") == 0 ||
                 lhs.compare("righttrigger") == 0) && rhs[0] == 'a')
             {
-                // If trigger direction is not specified use positive
+                // Without a direction the trigger uses the whole axis: it
+                // rests at the negative end instead of at the center
+                int axis = -1;
+                if (StringUtils::fromString(&rhs[1], axis) && axis >= 0)
+                    m_full_axes.insert(axis);
                 rhs.insert(0, "+");
             }
             bool found = getMappingTuple(rhs, t);
@@ -457,7 +460,9 @@ void GamepadConfig::setBindingFromTuple(const PlayerAction action,
     Input::AxisDirection ad = std::get<1>(t);
     Input::InputType type = ad ==
         Input::AD_NEUTRAL ? Input::IT_STICKBUTTON : Input::IT_STICKMOTION;
-    setBinding(action, type, id, ad);
+    const bool full = type == Input::IT_STICKMOTION &&
+        m_full_axes.find(id) != m_full_axes.end();
+    setBinding(action, type, id, ad, full ? Input::AR_FULL : Input::AR_HALF);
 #endif
 }   // setBindingFromTuple
 
@@ -526,8 +531,36 @@ void GamepadConfig::initSDLMapping()
         goto fallback;
     if (actions_map.find(SDL_CONTROLLER_BUTTON_START) == actions_map.end())
         goto fallback;
+    // Buttons that not every gamepad has
+    setBinding(PA_ABILITY, Input::IT_NONE, 0, Input::AD_NEUTRAL);
+    setBinding(PA_JUMP,    Input::IT_NONE, 0, Input::AD_NEUTRAL);
+    setBinding(PA_DEFENSE, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     if (actions_map.find(SDL_CONTROLLER_BUTTON_RIGHTSTICK) != actions_map.end())
         setBindingFromTuple(PA_ABILITY, actions_map.at(SDL_CONTROLLER_BUTTON_RIGHTSTICK));
+#ifndef __SWITCH__
+    // A complete gamepad gets the layout of Presto Furioso
+    if (actions_map.find(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) != actions_map.end() &&
+        actions_map.find(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) != actions_map.end() &&
+        actions_map.find(SDL_CONTROLLER_BUTTON_LEFTSTICK) != actions_map.end() &&
+        actions_map.find(SDL_CONTROLLER_AXIS_TRIGGERLEFT_UP) != actions_map.end() &&
+        actions_map.find(SDL_CONTROLLER_AXIS_TRIGGERRIGHT_UP) != actions_map.end())
+    {
+        setBindingFromTuple(PA_ACCEL,     actions_map.at(SDL_CONTROLLER_AXIS_TRIGGERRIGHT_UP));
+        setBindingFromTuple(PA_BRAKE,     actions_map.at(SDL_CONTROLLER_AXIS_TRIGGERLEFT_UP));
+        setBindingFromTuple(PA_DRIFT,     actions_map.at(SDL_CONTROLLER_BUTTON_A));
+        setBindingFromTuple(PA_DEFENSE,   actions_map.at(SDL_CONTROLLER_BUTTON_B));
+        setBindingFromTuple(PA_FIRE,      actions_map.at(SDL_CONTROLLER_BUTTON_X));
+        setBindingFromTuple(PA_NITRO,     actions_map.at(SDL_CONTROLLER_BUTTON_Y));
+        setBindingFromTuple(PA_JUMP,      actions_map.at(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER));
+        setBindingFromTuple(PA_ABILITY,   actions_map.at(SDL_CONTROLLER_BUTTON_LEFTSHOULDER));
+        setBindingFromTuple(PA_LOOK_BACK, actions_map.at(SDL_CONTROLLER_BUTTON_LEFTSTICK));
+        setBindingFromTuple(PA_RESCUE,    actions_map.at(SDL_CONTROLLER_BUTTON_BACK));
+        setBindingFromTuple(PA_PAUSE_RACE,  actions_map.at(SDL_CONTROLLER_BUTTON_START));
+        setBindingFromTuple(PA_MENU_SELECT, actions_map.at(SDL_CONTROLLER_BUTTON_A));
+        setBindingFromTuple(PA_MENU_CANCEL, actions_map.at(SDL_CONTROLLER_BUTTON_B));
+        return;
+    }
+#endif
     // If shoulder buttons are found change acceleration handling because some
     // stick may not handle acceleration and steering good together
     if (actions_map.find(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) != actions_map.end() &&
@@ -577,6 +610,8 @@ fallback:
     setBinding(PA_RESCUE, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     setBinding(PA_PAUSE_RACE, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     setBinding(PA_ABILITY, Input::IT_NONE, 0, Input::AD_NEUTRAL);
+    setBinding(PA_JUMP, Input::IT_NONE, 0, Input::AD_NEUTRAL);
+    setBinding(PA_DEFENSE, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     setBinding(PA_MENU_SELECT, Input::IT_NONE, 0, Input::AD_NEUTRAL);
     setBinding(PA_MENU_CANCEL, Input::IT_NONE, 0, Input::AD_NEUTRAL);
 

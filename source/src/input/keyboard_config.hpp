@@ -40,6 +40,7 @@ public:
     virtual    ~KeyboardConfig() {}
 
     virtual void setDefaultBinds();
+    void setSecondPlayerBinds();
     virtual void save(std::ofstream& stream);
 
     // ------------------------------------------------------------------------

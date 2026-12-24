@@ -7,6 +7,27 @@
      duration e recharge: em segundos
      light, medium e heavy valem para karts extras, conforme a classe. -->
 <abilities>
+    <description effect="turbo" text="Strong burst of speed"
+                 text-pt="Arrancada forte"/>
+    <description effect="shield" text="Shield that blocks one hit"
+                 text-pt="Escudo que segura um golpe"/>
+    <description effect="terrain" text="Extra speed, and rough ground does not slow you down"
+                 text-pt="Velocidade extra, e terreno ruim não freia"/>
+    <description effect="wave" text="Flattens every kart around you: use it in the pack"
+                 text-pt="Achata os karts em volta: use no meio do grupo"/>
+    <description effect="nitro" text="Fills your nitro tank"
+                 text-pt="Enche o tanque de nitro"/>
+    <description effect="leap" text="High leap forward"
+                 text-pt="Salto alto para a frente"/>
+    <description effect="grip" text="Much tighter turns for a few seconds"
+                 text-pt="Curvas bem mais fechadas por alguns segundos"/>
+    <description effect="steal" text="Takes nitro and speed from the kart ahead: get close"
+                 text-pt="Toma nitro e velocidade de quem vai à frente: chegue perto"/>
+    <description effect="item" text="Gives you an attack item"
+                 text-pt="Dá um item de ataque"/>
+    <description effect="ghost" text="Immune to hits for a few seconds"
+                 text-pt="Imune a golpes por alguns segundos"/>
+
     <ability kart="tux" effect="terrain" name="Belly Slide" name-pt="Deslize de Barriga"
              strength="5" duration="4.5" recharge="26"/>
     <ability kart="gnu" effect="wave" name="Free Stampede" name-pt="Estouro da Manada"

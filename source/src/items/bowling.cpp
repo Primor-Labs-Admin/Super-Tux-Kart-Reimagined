@@ -206,7 +206,7 @@ void Bowling::onFireFlyable()
     float y_offset = 0.5f*m_owner->getKartLength() + m_extend.getZ()*0.5f;
 
     // if the kart is looking backwards, release from the back
-    if( m_owner->getControls().getLookBack())
+    if( m_owner->getControls().usesItemBackwards())
     {
         y_offset   = -y_offset;
         m_speed    = -m_speed*2;

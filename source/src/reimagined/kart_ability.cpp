@@ -13,6 +13,7 @@
 
 #include "reimagined/arcade_drive.hpp"
 #include "reimagined/kart_ability.hpp"
+#include "reimagined/reimagined.hpp"
 
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
@@ -29,7 +30,7 @@
 #include "physics/btKart.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
-#include "utils/translation.hpp"
+#include "utils/string_utils.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -45,7 +46,26 @@ namespace
     const float WAVE_RADIUS    = 14.0f;
     const float STEAL_DISTANCE = 45.0f;
 
+    const float REQUEST_TIME   = 0.4f;
+    const float NOTICE_TIME    = 1.6f;
+
     typedef std::map<std::string, KartAbility::Info> InfoMap;
+
+    /** Descricao de cada efeito, em ingles e portugues. */
+    irr::core::stringw g_descriptions[KartAbility::AB_COUNT][2];
+
+    // ------------------------------------------------------------------------
+    /** O leitor de XML entrega um caractere por byte; aqui os bytes voltam a
+     *  ser UTF-8, senao os acentos saem errados. */
+    irr::core::stringw readText(const XMLNode *node, const char *attribute)
+    {
+        irr::core::stringw raw;
+        node->get(attribute, &raw);
+        std::string utf8;
+        for (unsigned i = 0; i < raw.size(); i++)
+            utf8 += (char)raw[i];
+        return StringUtils::utf8ToWide(utf8);
+    }   // readText
 
     // ------------------------------------------------------------------------
     InfoMap loadInfos()
@@ -62,6 +82,14 @@ namespace
             node->get("effect", &effect);
             const char *const *end = EFFECT_NAMES + KartAbility::AB_COUNT;
             const char *const *it = std::find(EFFECT_NAMES, end, effect);
+            if (node->getName() == "description" && it != end)
+            {
+                g_descriptions[it - EFFECT_NAMES][0] =
+                    readText(node, "text");
+                g_descriptions[it - EFFECT_NAMES][1] =
+                    readText(node, "text-pt");
+                continue;
+            }
             if (kart.empty() || it == end)
             {
                 Log::error("KartAbility", "Entrada %d invalida em '%s'.",
@@ -73,8 +101,8 @@ namespace
             info.m_strength = 1.0f;
             info.m_duration = 0.0f;
             info.m_recharge = 25.0f;
-            node->get("name",     &info.m_name);
-            node->get("name-pt",  &info.m_name_pt);
+            info.m_name    = readText(node, "name");
+            info.m_name_pt = readText(node, "name-pt");
             node->get("strength", &info.m_strength);
             node->get("duration", &info.m_duration);
             node->get("recharge", &info.m_recharge);
@@ -102,11 +130,28 @@ const KartAbility::Info &KartAbility::getInfo(const std::string &ident,
 // ----------------------------------------------------------------------------
 irr::core::stringw KartAbility::getName(const Info &info)
 {
-    const bool portuguese = translations &&
-        translations->getCurrentLanguageNameCode().compare(0, 2, "pt") == 0;
-    return portuguese && !info.m_name_pt.empty() ? info.m_name_pt
-                                                 : info.m_name;
+    return Reimagined::isPortuguese() && !info.m_name_pt.empty()
+        ? info.m_name_pt : info.m_name;
 }   // getName
+
+// ----------------------------------------------------------------------------
+irr::core::stringw KartAbility::getDescription(const Info &info)
+{
+    return g_descriptions[info.m_effect][Reimagined::isPortuguese() ? 1 : 0];
+}   // getDescription
+
+// ----------------------------------------------------------------------------
+float KartAbility::getReadyTime() const
+{
+    return stk_config->ticks2Time(m_ready_ticks);
+}   // getReadyTime
+
+// ----------------------------------------------------------------------------
+void KartAbility::notify(Notice notice)
+{
+    m_notice       = notice;
+    m_notice_ticks = stk_config->time2Ticks(NOTICE_TIME);
+}   // notify
 
 // ----------------------------------------------------------------------------
 KartAbility::KartAbility(Kart *kart)
@@ -123,6 +168,11 @@ void KartAbility::reset()
     m_charge       = 0.0f;
     m_active_ticks = 0;
     m_was_pressed  = false;
+    m_request_ticks = 0;
+    m_notice        = NO_NONE;
+    m_notice_ticks  = 0;
+    m_ready_ticks   = 0;
+    m_used          = false;
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -294,7 +344,18 @@ void KartAbility::update(int ticks)
         addCharge(stk_config->ticks2Time(ticks) / m_info->m_recharge);
 
     const bool pressed = m_kart->getControls().getAbility();
-    bool use = pressed && !m_was_pressed;
+    if (m_notice_ticks > 0) m_notice_ticks -= ticks;
+    m_ready_ticks = isReady() ? m_ready_ticks + ticks : 0;
+    bool use = m_request_ticks > 0;
+    if (use) m_request_ticks -= ticks;
+    if (pressed && !m_was_pressed)
+    {
+        use = true;
+        if (isReady())
+            m_request_ticks = stk_config->time2Ticks(REQUEST_TIME);
+        else if (!isRunning())
+            notify(NO_CHARGING);
+    }
     m_was_pressed = pressed;
     if (!m_kart->getController()->isPlayerController())
         use = isReady() && aiWantsToUse();
@@ -303,7 +364,14 @@ void KartAbility::update(int ticks)
         m_kart->isEliminated())
         return;
     if (!activate())
+    {
+        if (m_info->m_effect == AB_WAVE || m_info->m_effect == AB_STEAL)
+            notify(NO_TARGET);
         return;
+    }
+    notify(NO_USED);
+    m_used = true;
+    m_request_ticks = 0;
     m_charge       = 0.0f;
     m_active_ticks = stk_config->time2Ticks(m_info->m_duration);
 }   // update

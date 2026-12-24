@@ -23,6 +23,9 @@ namespace RaceHud
 {
     void draw(const AbstractKart *kart, const irr::core::recti &viewport,
               const irr::core::vector2df &scaling);
+    /** Quadro da largada: o que a habilidade faz e que botoes usar. */
+    void drawHelp(const AbstractKart *kart, const irr::core::recti &viewport,
+                  const irr::core::vector2df &scaling);
 }   // namespace RaceHud
 
 #endif

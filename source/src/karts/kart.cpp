@@ -1647,9 +1647,10 @@ void Kart::update(int ticks)
     updatePhysics(ticks);
     PROFILER_POP_CPU_MARKER();
 
-    if(!m_controls.getFire()) m_fire_clicked = 0;
+    const bool use_item = m_controls.getFire() || m_controls.getDefense();
+    if(!use_item) m_fire_clicked = 0;
 
-    if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
+    if(use_item && !m_fire_clicked && !m_kart_animation)
     {
         if (m_powerup->getType() != PowerupManager::POWERUP_NOTHING)
         {
@@ -2255,11 +2256,7 @@ void Kart::updateNitro(int ticks)
     if (m_collected_energy == 0)
         m_min_nitro_ticks = 0;
 
-    // During an arcade drift the nitro button times the boost instead
-    const bool nitro_pressed = m_controls.getNitro() &&
-        !(m_arcade_drive && m_arcade_drive->capturesNitro());
-
-    if (nitro_pressed && m_min_nitro_ticks <= 0 && m_collected_energy > 0)
+    if (m_controls.getNitro() && m_min_nitro_ticks <= 0 && m_collected_energy > 0)
     {
         m_min_nitro_ticks = m_kart_properties->getNitroMinConsumptionTicks();
         float min_consumption = m_min_nitro_ticks * m_consumption_per_tick;
@@ -2273,7 +2270,7 @@ void Kart::updateNitro(int ticks)
         // If it went under zero, it would be reset
         // As the time deduction happens before, it can be an arbitrarily
         // small number > 0. Smaller means more responsive controls.
-        if (nitro_pressed && m_min_nitro_ticks <= 0)
+        if (m_controls.getNitro() && m_min_nitro_ticks <= 0)
             m_min_nitro_ticks = 1;
     }
 
