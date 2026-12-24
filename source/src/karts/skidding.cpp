@@ -32,6 +32,7 @@
 #include "network/network_string.hpp"
 #include "network/rewind_manager.hpp"
 #include "physics/btKart.hpp"
+#include "reimagined/arcade_drive.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
 
@@ -454,6 +455,10 @@ void Skidding::update(int ticks, bool is_on_ground,
 
             // Some karts might use a graphical-only jump. Set it up:
             m_remaining_jump_time = kp->getSkidGraphicalJumpTime();
+            // The arcade hop already lifts the kart itself
+            if (m_kart->getArcadeDrive() &&
+                m_kart->getArcadeDrive()->hasPhysicalHop())
+                m_remaining_jump_time = 0.0f;
             // Don't re-update for local player controller when rewinding
             if (m_graphical_remaining_jump_time == 0.0f)
             {
@@ -611,6 +616,9 @@ unsigned int Skidding::getSkidBonus(float *bonus_time,
     *bonus_time  = 0;
     *bonus_speed = 0;
     *bonus_force = 0;
+    // Arcade driving gives its own boosts during the drift, not on release
+    if (m_kart->getArcadeDrive())
+        return m_kart->getArcadeDrive()->getSparkLevel();
     for (unsigned int i = 0; i < kp->getSkidBonusSpeed().size(); i++)
     {
         if (stk_config->ticks2Time(m_skid_time) <=

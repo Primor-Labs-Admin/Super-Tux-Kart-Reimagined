@@ -55,6 +55,7 @@ using namespace irr;
 #include "modes/soccer_world.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "race/race_manager.hpp"
+#include "reimagined/race_hud.hpp"
 #include "states_screens/race_gui_multitouch.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
@@ -400,6 +401,7 @@ void RaceGUI::renderPlayerView(const Camera *camera, float dt)
         {
             drawPowerupIcons(kart, viewport, scaling);
             drawSpeedEnergyRank(kart, viewport, scaling, dt);
+            RaceHud::draw(kart, viewport, scaling);
         }
     }
 

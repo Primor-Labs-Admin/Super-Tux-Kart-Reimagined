@@ -1,0 +1,11 @@
+<!-- SuperTuxKart Reimagined: relva 3D criada por src/reimagined/grass_layer.cpp -->
+<spshader>
+    <shader-info name="reimagined_grass"/>
+    <first-pass vertex-shader="sp_reimagined_grass.vert"
+        fragment-shader="sp_reimagined_grass.frag">
+    </first-pass>
+    <uniform-assigners>
+        <uniform-assigner name="wind_direction"
+            function="windDirectionUniformAssigner"/>
+    </uniform-assigners>
+</spshader>

@@ -76,6 +76,8 @@ private:
     std::map<std::string, std::unique_ptr<AbstractCharacteristic> > m_difficulty_characteristics;
     std::map<std::string, std::unique_ptr<AbstractCharacteristic> > m_kart_type_characteristics;
     std::map<std::string, std::unique_ptr<AbstractCharacteristic> > m_player_characteristics;
+    /** SuperTuxKart Reimagined: adjustments of the arcade driving model. */
+    std::unique_ptr<AbstractCharacteristic>                         m_arcade_characteristic;
 
 protected:
 
@@ -116,6 +118,9 @@ public:
     // ------------------------------------------------------------------------
     /** Get the characteristic that holds the base values. */
     const AbstractCharacteristic* getBaseCharacteristic() const { return m_base_characteristic.get(); }
+    // ------------------------------------------------------------------------
+    /** Get the arcade driving adjustments, or NULL if there are none. */
+    const AbstractCharacteristic* getArcadeCharacteristic() const { return m_arcade_characteristic.get(); }
     // ------------------------------------------------------------------------
     /** Get a characteristic that holds the values for a certain difficulty. */
     const AbstractCharacteristic* getDifficultyCharacteristic(const std::string &type) const;

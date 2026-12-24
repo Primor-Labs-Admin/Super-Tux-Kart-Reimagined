@@ -3,6 +3,8 @@ in float hue_change;
 in vec4 color;
 in vec3 normal;
 in vec2 uv;
+in vec4 world_position;
+in float camdist;
 
 layout(location = 0) out vec4 o_diffuse_color;
 layout(location = 1) out vec4 o_normal_color;
@@ -10,6 +12,7 @@ layout(location = 1) out vec4 o_normal_color;
 #stk_include "utils/encode_normal.frag"
 #stk_include "utils/rgb_conversion.frag"
 #stk_include "utils/sp_texture_sampling.frag"
+#stk_include "utils/reimagined_surface.frag"
 
 void main(void)
 {
@@ -32,12 +35,19 @@ void main(void)
     }
 
     vec3 final_color = col.xyz * color.xyz;
+    vec3 final_normal = normalize(normal);
+    if (reimaginedSurface(hue_change))
+    {
+        final_color = reimaginedDetail(final_color, uv, camdist);
+        final_normal = reimaginedRelief(final_normal, world_position.xyz, uv,
+            camdist);
+    }
 
 #if defined(Advanced_Lighting_Enabled)
     vec4 layer_2 = sampleTextureLayer2(uv);
     o_diffuse_color = vec4(final_color, layer_2.z);
 
-    o_normal_color.xy = EncodeNormal(normalize(normal));
+    o_normal_color.xy = EncodeNormal(final_normal);
     o_normal_color.zw = layer_2.xy;
 #else
     o_diffuse_color = vec4(final_color, 1.0);

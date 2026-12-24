@@ -403,6 +403,26 @@
         </characteristic>
     </kart-types>
 
+    <!-- Reimagined: arcade driving, applied last and only in local races.
+         Heavier karts with stronger engines, stiffer suspension, faster
+         steering and tighter turns that hold at speed. -->
+    <arcade>
+        <characteristic name="arcade">
+            <suspension stiffness="*1.2" />
+            <stability roll-influence="*0.6" downward-impulse-factor="*1.8" />
+            <turn radius="0:*0.9 10:*0.82 25:*0.74 45:*0.72"
+                  time-full-steer="0:*0.6 0.5:*0.6 0.5:*0.6 1.0:*0.6"
+                  time-reset-steer="*0.7" />
+            <engine power="*1.55" brake-factor="*1.5" />
+            <mass value="*1.2" />
+            <skid time-till-bonus="0.55 1.6" min-speed="7"
+                  visual="*0.85" visual-time="0.45" revert-visual-time="0.4"
+                  reduce-turn-min="0.1" reduce-turn-max="1.0"
+                  graphical-jump-time="0.3" />
+            <lean max="*1.3" speed="*2.5" />
+        </characteristic>
+    </arcade>
+
     <!-- Per-player settings/handicaps (or boosts) -->
     <player-characteristics>
         <characteristic name="normal" />

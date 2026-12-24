@@ -615,6 +615,11 @@ void cmdLineHelp()
     "  -v,  --version          Print version of SuperTuxKart.\n"
     "       --trackdir=DIR     A directory from which additional tracks are "
                               "loaded.\n"
+    "       --arcade=0|1       Original or arcade driving (local races only).\n"
+    "       --abilities=0|1    Character abilities off or on (local races only).\n"
+    "       --hd=0|1           Original or HD visuals.\n"
+    "       --fixed-fps=n      In profile mode, simulate as if every frame took\n"
+    "                          1/n seconds.\n"
     "       --seed=n           Seed for random number generation to provide reproducible behavior.\n"
     "       --profile-laps=n   Enable automatic driven profile mode for n "
                               "laps.\n"
@@ -1026,6 +1031,16 @@ int handleCmdLinePreliminary()
 
     if (CommandLine::has("--no-sound"))
         UserConfigParams::m_enable_sound = false;
+
+    // SuperTuxKart Reimagined: 0 = original behaviour, 1 = Reimagined
+    if (CommandLine::has("--arcade", &n))
+        UserConfigParams::m_reimagined_arcade = n != 0;
+    if (CommandLine::has("--abilities", &n))
+        UserConfigParams::m_reimagined_abilities = n != 0;
+    if (CommandLine::has("--fixed-fps", &n))
+        UserConfigParams::m_reimagined_fixed_fps = n;
+    if (CommandLine::has("--hd", &n))
+        UserConfigParams::m_reimagined_hd = n != 0;
 
     if (CommandLine::has("--seed", &n))
     {

@@ -38,6 +38,7 @@
 #include "karts/xml_characteristic.hpp"
 #include "modes/world.hpp"
 #include "io/xml_node.hpp"
+#include "reimagined/reimagined.hpp"
 #include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
@@ -456,6 +457,12 @@ void KartProperties::combineCharacteristics(HandicapLevel handicap)
         getPlayerCharacteristic(getHandicapAsString(handicap)));
 
     m_combined_characteristic->addCharacteristic(m_characteristic.get());
+    if (Reimagined::isArcadeActive() &&
+        kart_properties_manager->getArcadeCharacteristic())
+    {
+        m_combined_characteristic->addCharacteristic(
+            kart_properties_manager->getArcadeCharacteristic());
+    }
     m_cached_characteristic = std::make_shared<CachedCharacteristic>
         (m_combined_characteristic.get());
 }   // combineCharacteristics

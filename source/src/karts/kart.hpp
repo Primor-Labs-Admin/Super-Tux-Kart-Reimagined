@@ -36,6 +36,8 @@
 #include <SColor.h>
 
 class AbstractKartAnimation;
+class ArcadeDrive;
+class KartAbility;
 class Attachment;
 class btKart;
 class btUprightConstraint;
@@ -124,6 +126,12 @@ protected:
 
     /** This object handles all skidding. */
     std::unique_ptr<Skidding> m_skidding;
+
+    /** Arcade driving, or NULL when the original driving is used. */
+    std::unique_ptr<ArcadeDrive> m_arcade_drive;
+
+    /** Character ability, or NULL when abilities are off. */
+    std::unique_ptr<KartAbility> m_ability;
 
     /** For stars rotating around head effect */
     std::unique_ptr<Stars> m_stars_effect;
@@ -525,6 +533,13 @@ public:
     // ----------------------------------------------------------------------------------------
     /** For debugging only: check if a kart is flying. */
     bool isFlying() const { return m_flying;  }
+    // ------------------------------------------------------------------------
+    /** True shortly after a crash, while the kart bounces off. */
+    bool isBouncingBack() const { return m_bounce_back_ticks > 0; }
+    // ------------------------------------------------------------------------
+    ArcadeDrive *getArcadeDrive() const { return m_arcade_drive.get(); }
+    // ------------------------------------------------------------------------
+    KartAbility *getAbility() const { return m_ability.get(); }
     // ----------------------------------------------------------------------------------------
     /** Returns whether this kart is jumping. */
     virtual bool isJumping() const OVERRIDE { return m_is_jumping; }

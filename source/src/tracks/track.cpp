@@ -68,6 +68,7 @@
 #include "physics/physics.hpp"
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
+#include "reimagined/grass_layer.hpp"
 #include "scriptengine/script_engine.hpp"
 #include "tracks/arena_graph.hpp"
 #include "tracks/bezier_curve.hpp"
@@ -354,6 +355,9 @@ void Track::cleanup()
     }
     m_animated_textures.clear();
 
+#ifndef SERVER_ONLY
+    m_grass_layer.reset();
+#endif
     for (unsigned int i = 0; i < m_all_nodes.size(); i++)
     {
         irr_driver->removeNode(m_all_nodes[i]);
@@ -1719,6 +1723,10 @@ void Track::updateGraphics(float dt)
         m_animated_textures[i]->update(dt);
     }
     m_item_manager->updateGraphics(dt);
+#ifndef SERVER_ONLY
+    if (m_grass_layer)
+        m_grass_layer->update();
+#endif
 
 }   // updateGraphics
 
@@ -2247,6 +2255,11 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     }
 #endif
     main_loop->renderGUI(5400);
+
+#ifndef SERVER_ONLY
+    if (CVS->isGLSL() && !GUIEngine::isNoGraphics())
+        m_grass_layer.reset(new GrassLayer(m_all_nodes));
+#endif
 
     // ---- Set ambient color
     m_ambient_color = m_default_ambient_color;

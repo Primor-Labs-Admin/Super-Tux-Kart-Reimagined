@@ -51,6 +51,9 @@ private:
     bool  m_fire;
     /** True if the kart looks (and shoots) backwards. */
     bool  m_look_back;
+    /** True if the character ability is requested. Local races only, so it
+     *  is not part of the saved network state. */
+    bool  m_ability;
 public:
     void setSteer(float f);
     void setAccel(float f);
@@ -60,6 +63,8 @@ public:
     void setRescue(bool b);
     void setFire(bool b);
     void setLookBack(bool b);
+    void setAbility(bool b)                               { m_ability = b; }
+    bool getAbility() const                            { return m_ability; }
 
     // ------------------------------------------------------------------------
     KartControl()
@@ -78,6 +83,7 @@ public:
         m_rescue    = false;
         m_fire      = false;
         m_look_back = false;
+        m_ability   = false;
     }   // reset
     // ------------------------------------------------------------------------
     /** Tests if two KartControls are equal. 
@@ -91,7 +97,8 @@ public:
                m_skid      == other.m_skid    &&
                m_rescue    == other.m_rescue  &&
                m_fire      == other.m_fire    &&
-               m_look_back == other.m_look_back;
+               m_look_back == other.m_look_back &&
+               m_ability   == other.m_ability;
     }    // operator==
     // ------------------------------------------------------------------------
     /** Copies the important data from this objects into a memory buffer. */

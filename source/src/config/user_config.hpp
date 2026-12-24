@@ -800,6 +800,24 @@ namespace UserConfigParams
     /** True if check structures should be debugged. */
     PARAM_PREFIX bool m_check_debug PARAM_DEFAULT( false );
 
+    // ---- Reimagined
+    PARAM_PREFIX GroupUserConfigParam        m_reimagined_group
+            PARAM_DEFAULT( GroupUserConfigParam("Reimagined",
+                          "Arcade driving, abilities and HD visuals") );
+
+    /** Weight, grip and drift boosts of the arcade driving. */
+    PARAM_PREFIX BoolUserConfigParam         m_reimagined_arcade
+            PARAM_DEFAULT( BoolUserConfigParam(true, "arcade_driving",
+            &m_reimagined_group, "Arcade driving (local races only)") );
+
+    PARAM_PREFIX BoolUserConfigParam         m_reimagined_abilities
+            PARAM_DEFAULT( BoolUserConfigParam(true, "abilities",
+            &m_reimagined_group, "Character abilities (local races only)") );
+
+    PARAM_PREFIX BoolUserConfigParam         m_reimagined_hd
+            PARAM_DEFAULT( BoolUserConfigParam(true, "hd",
+            &m_reimagined_group, "HD visuals (toggle with Tab)") );
+
     /** True if physics debugging should be enabled. */
     PARAM_PREFIX bool m_physics_debug PARAM_DEFAULT( false );
 
@@ -808,6 +826,10 @@ namespace UserConfigParams
 
     /** True if arena (battle/soccer) ai profiling. */
     PARAM_PREFIX bool m_arena_ai_stats PARAM_DEFAULT(false);
+
+    /** SuperTuxKart Reimagined: fixed frame rate in profile mode, 0 = real
+     *  time. Not saved, only set from the command line. */
+    PARAM_PREFIX int m_reimagined_fixed_fps PARAM_DEFAULT(0);
 
     /** True if slipstream debugging is activated. */
     PARAM_PREFIX bool m_slipstream_debug  PARAM_DEFAULT( false );

@@ -1524,6 +1524,8 @@ void World::escapePressed()
                 continue;
             m_karts[i]->getController()->action((PlayerAction)j, 0);
         }
+        if (m_karts[i]->getController()->isLocalPlayerController())
+            m_karts[i]->getController()->action(PA_ABILITY, 0);
     }
 
     new RacePausedDialog(0.8f, 0.6f);

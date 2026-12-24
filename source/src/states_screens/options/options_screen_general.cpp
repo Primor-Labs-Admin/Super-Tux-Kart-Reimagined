@@ -65,6 +65,11 @@ void OptionsScreenGeneral::init()
     CheckBoxWidget* handicap = getWidget<CheckBoxWidget>("enable-handicap");
     assert( handicap != NULL );
     handicap->setState( UserConfigParams::m_per_player_difficulty );
+
+    getWidget<CheckBoxWidget>("reimagined-arcade")
+        ->setState(UserConfigParams::m_reimagined_arcade);
+    getWidget<CheckBoxWidget>("reimagined-abilities")
+        ->setState(UserConfigParams::m_reimagined_abilities);
     // I18N: Tooltip in the UI menu. Use enough linebreaks to make sure the text fits the screen in low resolutions.
     handicap->setTooltip(_("In multiplayer mode, players can select handicapped\n(more difficult) profiles on the kart selection screen"));
 
@@ -166,6 +171,16 @@ void OptionsScreenGeneral::eventCallback(Widget* widget, const std::string& name
         CheckBoxWidget* show_login = getWidget<CheckBoxWidget>("show-login");
         assert( show_login != NULL );
         UserConfigParams::m_always_show_login_screen = show_login->getState();
+    }
+    else if (name == "reimagined-arcade")
+    {
+        UserConfigParams::m_reimagined_arcade =
+            getWidget<CheckBoxWidget>("reimagined-arcade")->getState();
+    }
+    else if (name == "reimagined-abilities")
+    {
+        UserConfigParams::m_reimagined_abilities =
+            getWidget<CheckBoxWidget>("reimagined-abilities")->getState();
     }
     else if (name=="enable-handicap")
     {

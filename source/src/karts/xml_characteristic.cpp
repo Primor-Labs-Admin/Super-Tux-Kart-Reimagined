@@ -146,7 +146,7 @@ void XmlCharacteristic::process(CharacteristicType type, Value value,
                             {
                                 if (value.ia->getX(i) == x)
                                 {
-                                    float val;
+                                    float val = value.ia->getY(i);
                                     processFloat(pair[1], &val, is_set);
                                     value.ia->setY(i, val);
                                     found = true;

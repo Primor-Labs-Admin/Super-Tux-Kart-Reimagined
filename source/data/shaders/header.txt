@@ -1,6 +1,7 @@
 #ifndef HEADER_TXT
 #define HEADER_TXT
 #ifdef UBO_DISABLED
+uniform vec4 u_reimagined;
 uniform mat4 ViewMatrix;
 uniform mat4 ProjectionMatrix;
 uniform mat4 InverseViewMatrix;
@@ -70,6 +71,8 @@ layout (std140) uniform SPFogData
     // x: fog_start, y: fog_end, z: fog_max, w: fog_density
     vec4 u_fog_data;
     vec4 u_fog_color;
+    // SuperTuxKart Reimagined, x: 1 with HD visuals, 0 with the original ones
+    vec4 u_reimagined;
 };
 
 #endif

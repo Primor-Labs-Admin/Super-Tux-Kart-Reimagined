@@ -1000,7 +1000,7 @@ void FileManager::checkAndCreateConfigDir()
         else
             m_user_config_dir = ".";
 
-        m_user_config_dir += "/supertuxkart";
+        m_user_config_dir += "/supertuxkart-reimagined";
 
 #elif defined(__APPLE__)
 
@@ -1065,7 +1065,7 @@ void FileManager::checkAndCreateConfigDir()
                 m_user_config_dir = getenv("HOME");
             }
         }
-        m_user_config_dir += "/supertuxkart";
+        m_user_config_dir += "/supertuxkart-reimagined";
 
 #endif
 
@@ -1107,7 +1107,7 @@ void FileManager::checkAndCreateAddonsDir()
 #elif defined(__HAIKU__)
     m_addons_dir  = m_user_config_dir+"addons/";
 #else
-    m_addons_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
+    m_addons_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart-reimagined",
                                           ".local/share", ".stkaddons");
     m_addons_dir += "addons/";
 #endif
@@ -1144,7 +1144,7 @@ void FileManager::checkAndCreateScreenshotDir()
     m_screenshot_dir  = getenv("HOME");
     m_screenshot_dir += "/Library/Application Support/SuperTuxKart/Screenshots/";
 #else
-    m_screenshot_dir  = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
+    m_screenshot_dir  = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart-reimagined",
                                           ".local/share", ".stkscreenshots");
     m_screenshot_dir += "screenshots/";
 #endif
@@ -1170,7 +1170,7 @@ void FileManager::checkAndCreateReplayDir()
     m_replay_dir  = getenv("HOME");
     m_replay_dir += "/Library/Application Support/SuperTuxKart/replay/";
 #else
-    m_replay_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
+    m_replay_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart-reimagined",
                                           ".local/share", ".supertuxkart");
     m_replay_dir += "replay/";
 #endif
@@ -1196,7 +1196,7 @@ void FileManager::checkAndCreateCachedTexturesDir()
     m_cached_textures_dir = getenv("HOME");
     m_cached_textures_dir += "/Library/Application Support/SuperTuxKart/CachedTextures/";
 #else
-    m_cached_textures_dir = checkAndCreateLinuxDir("XDG_CACHE_HOME", "supertuxkart", ".cache/", ".");
+    m_cached_textures_dir = checkAndCreateLinuxDir("XDG_CACHE_HOME", "supertuxkart-reimagined", ".cache/", ".");
     m_cached_textures_dir += "cached-textures/";
 #endif
 
@@ -1221,7 +1221,7 @@ void FileManager::checkAndCreateGPDir()
     m_gp_dir  = getenv("HOME");
     m_gp_dir += "/Library/Application Support/SuperTuxKart/grandprix/";
 #else
-    m_gp_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
+    m_gp_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart-reimagined",
                                           ".local/share", ".supertuxkart");
     m_gp_dir += "grandprix/";
 #endif

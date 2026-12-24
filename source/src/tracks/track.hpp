@@ -73,6 +73,7 @@ class RenderTarget;
 class TrackObject;
 class TrackObjectManager;
 class TriangleMesh;
+class GrassLayer;
 class XMLNode;
 
 const int HEIGHT_MAP_RESOLUTION = 256;
@@ -209,6 +210,9 @@ private:
     scene::ISceneNode  *m_sun;
     /** Used to collect the triangles for the bullet mesh. */
     TriangleMesh*            m_track_mesh;
+
+    /** SuperTuxKart Reimagined: 3D grass, only visible with HD visuals. */
+    std::shared_ptr<GrassLayer> m_grass_layer;
     /** Used to collect the triangles for the height map mesh used for
      *  particle rendering. */
     TriangleMesh*            m_height_map_mesh;
@@ -440,6 +444,7 @@ public:
     {
         Track* child_track = new Track(*this);
         child_track->copyFromMainProcess();
+        child_track->m_grass_layer.reset();
         return child_track;
     }
     // ------------------------------------------------------------------------

@@ -76,6 +76,9 @@
 #include "physics/btKartRaycast.hpp"
 #include "physics/physics.hpp"
 #include "race/history.hpp"
+#include "reimagined/arcade_drive.hpp"
+#include "reimagined/kart_ability.hpp"
+#include "reimagined/reimagined.hpp"
 #include "tracks/terrain_info.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/drive_node.hpp"
@@ -356,6 +359,8 @@ void Kart::reset()
     m_attachment->reset();
     m_kart_gfx->reset();
     m_skidding->reset();
+    if (m_arcade_drive) m_arcade_drive->reset();
+    if (m_ability)      m_ability->reset();
 
     m_weight = 0.0f;
     updateWeight();
@@ -1634,6 +1639,8 @@ void Kart::update(int ticks)
             Vec3 normal = m_terrain_info->getNormal();
             gravity = normal * -g;
         }
+        if (m_arcade_drive)
+            gravity *= m_arcade_drive->getGravityFactor();
 
         body->setGravity(gravity);
     }
@@ -1720,7 +1727,9 @@ void Kart::update(int ticks)
         }
         else
         {
+            const bool all_terrain = m_ability && m_ability->ignoresTerrain();
             m_max_speed->setSlowdown(MaxSpeed::MS_DECREASE_TERRAIN,
+                                     all_terrain ? 1.0f :
                                      material->getMaxSpeedFraction(),
                                      material->getSlowDownTicks()    );
 #ifdef DEBUG
@@ -2246,7 +2255,11 @@ void Kart::updateNitro(int ticks)
     if (m_collected_energy == 0)
         m_min_nitro_ticks = 0;
 
-    if (m_controls.getNitro() && m_min_nitro_ticks <= 0 && m_collected_energy > 0)
+    // During an arcade drift the nitro button times the boost instead
+    const bool nitro_pressed = m_controls.getNitro() &&
+        !(m_arcade_drive && m_arcade_drive->capturesNitro());
+
+    if (nitro_pressed && m_min_nitro_ticks <= 0 && m_collected_energy > 0)
     {
         m_min_nitro_ticks = m_kart_properties->getNitroMinConsumptionTicks();
         float min_consumption = m_min_nitro_ticks * m_consumption_per_tick;
@@ -2260,7 +2273,7 @@ void Kart::updateNitro(int ticks)
         // If it went under zero, it would be reset
         // As the time deduction happens before, it can be an arbitrarily
         // small number > 0. Smaller means more responsive controls.
-        if (m_controls.getNitro() && m_min_nitro_ticks <= 0)
+        if (nitro_pressed && m_min_nitro_ticks <= 0)
             m_min_nitro_ticks = 1;
     }
 
@@ -2634,6 +2647,8 @@ void Kart::updatePhysics(int ticks)
 
     m_skidding->update(ticks, isOnGround(), m_controls.getSteer(),
                        m_controls.getSkidControl());
+    if (m_arcade_drive) m_arcade_drive->update(ticks);
+    if (m_ability)      m_ability->update(ticks);
     if( ( m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_LEFT ||
           m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_RIGHT  ) &&
        !m_skidding->isJumping()                                              )
@@ -2647,6 +2662,7 @@ void Kart::updatePhysics(int ticks)
     }
 
     float steering = getMaxSteerAngle() * m_skidding->getSteeringFraction();
+    if (m_ability) steering *= m_ability->getSteerFactor();
     m_vehicle->setSteeringValue(steering, 0);
     m_vehicle->setSteeringValue(steering, 1);
 
@@ -3046,6 +3062,13 @@ void Kart::loadData(RaceManager::KartType type, bool is_animated_model)
     m_kart_gfx.reset(
         new KartGFX(this, Track::getCurrentTrack()->getIsDuringDay()));
     m_skidding.reset(new Skidding(this));
+    if (type != RaceManager::KT_GHOST)
+    {
+        if (Reimagined::isArcadeActive())
+            m_arcade_drive.reset(new ArcadeDrive(this));
+        if (Reimagined::areAbilitiesActive())
+            m_ability.reset(new KartAbility(this));
+    }
     // Create the stars effect
     if (!GUIEngine::isNoGraphics())
         m_stars_effect.reset(new Stars(this));

@@ -44,6 +44,7 @@
 #include "network/rewind_manager.hpp"
 #include "physics/physics.hpp"
 #include "race/history.hpp"
+#include "reimagined/reimagined.hpp"
 #include "replay/replay_recorder.hpp"
 #include "states_screens/kart_selection.hpp"
 #include "states_screens/main_menu_screen.hpp"
@@ -304,6 +305,15 @@ void InputManager::handleStaticAction(int key, int value)
     if (world != NULL && UserConfigParams::m_artist_debug_mode)
     {
         Debug::handleStaticAction(key, value, control_is_pressed, shift_is_pressed);
+    }
+
+    // SuperTuxKart Reimagined: Tab switches between the original and the HD
+    // visuals. On release, so that holding the key does not flicker.
+    if (key == IRR_KEY_TAB && value == 0 && m_mode == INGAME &&
+        world != NULL && !GUIEngine::ModalDialog::isADialogActive())
+    {
+        Reimagined::toggleHD();
+        return;
     }
 
     switch (key)

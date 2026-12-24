@@ -228,6 +228,14 @@ double MainLoop::getLimitedDt()
         return 1.0f/60.0f;
     }
 
+    // Every frame lasts the same, however long it takes to draw: the same
+    // race can then be compared with different visuals (tests/compara_hd.py)
+    if (UserConfigParams::m_reimagined_fixed_fps > 0 &&
+        ProfileWorld::isProfileMode())
+    {
+        return 1.0 / UserConfigParams::m_reimagined_fixed_fps;
+    }
+
     m_curr_time = std::chrono::steady_clock::now();
     if (m_prev_time > m_curr_time)
     {

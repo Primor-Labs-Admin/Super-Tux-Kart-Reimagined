@@ -43,6 +43,7 @@
 #include "graphics/sp/sp_texture_manager.hpp"
 #include "graphics/sp/sp_uniform_assigner.hpp"
 #include "guiengine/engine.hpp"
+#include "reimagined/reimagined.hpp"
 #include "tracks/track.hpp"
 #include "utils/log.hpp"
 #include "utils/profiler.hpp"
@@ -436,10 +437,24 @@ void resetEmptyFogColor()
     }
     glBindBuffer(GL_UNIFORM_BUFFER, sp_fog_ubo);
     std::vector<float> fog_empty;
-    fog_empty.resize(8, 0.0f);
-    glBufferData(GL_UNIFORM_BUFFER, 8 * sizeof(float), fog_empty.data(),
+    // The last 4 floats are u_reimagined, see updateReimagined
+    fog_empty.resize(12, 0.0f);
+    fog_empty[8] = Reimagined::isHD() ? 1.0f : 0.0f;
+    glBufferData(GL_UNIFORM_BUFFER, 12 * sizeof(float), fog_empty.data(),
         GL_DYNAMIC_DRAW);
 }   // resetEmptyFogColor
+
+// ----------------------------------------------------------------------------
+/** Tells all shaders whether the HD visuals are on. */
+void updateReimagined()
+{
+    if (GUIEngine::isNoGraphics() || !CVS->isGLSL())
+        return;
+    const float hd = Reimagined::isHD() ? 1.0f : 0.0f;
+    glBindBuffer(GL_UNIFORM_BUFFER, sp_fog_ubo);
+    glBufferSubData(GL_UNIFORM_BUFFER, 8 * sizeof(float), sizeof(float), &hd);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}   // updateReimagined
 
 // ----------------------------------------------------------------------------
 void init()
@@ -872,6 +887,10 @@ void addObject(SPMeshNode* node)
 
         float hue = node->getRenderInfo(m) ?
             node->getRenderInfo(m)->getHue() : 0.0f;
+        // Kart parts without a custom colour are marked with a negative hue,
+        // so that the HD surface shading leaves them alone
+        if (node->getRenderInfo(m) && hue == 0.0f)
+            hue = -0.01f;
         SPInstancedData id = SPInstancedData
             (node->getAbsoluteTransformation(), node->getTextureMatrix(m)[0],
             node->getTextureMatrix(m)[1], hue,

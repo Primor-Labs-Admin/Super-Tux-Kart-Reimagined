@@ -260,6 +260,11 @@ void KartPropertiesManager::loadCharacteristics(const XMLNode *root)
             std::unique_ptr<AbstractCharacteristic> >(name,
             std::unique_ptr<AbstractCharacteristic>(new XmlCharacteristic(type))));
     }
+    if (const XMLNode *arcade = root->getNode("arcade"))
+    {
+        m_arcade_characteristic.reset(
+            new XmlCharacteristic(arcade->getNode("characteristic")));
+    }
     // Load kart type characteristics
     nodes.clear();
     root->getNode("kart-types")->getNodes("characteristic", nodes);

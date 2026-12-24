@@ -179,6 +179,10 @@ bool LocalPlayerController::action(PlayerAction action, int value,
         return true;
     }
 
+    // Servers do not know about abilities
+    if (action == PA_ABILITY && NetworkConfig::get()->isNetworking())
+        return false;
+
     if (action == PA_ACCEL && value != 0 && !m_has_started)
     {
         m_has_started = true;
